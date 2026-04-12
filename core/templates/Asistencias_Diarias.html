@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% block title %}Asistencia Diaria{% endblock %}
+{% load tz %}
+
+{% block content %}
+
+
+
+  <!-- Main Content -->
+  <div class="adminx-content">
+    <div class="adminx-main-content">
+      <div class="container-fluid">
+
+        
+        <!-- BreadCrumb -->
+        <nav aria-label="breadcrumb" role="navigation">
+          <ol class="breadcrumb adminx-page-breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'index_home' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="#">Alumnos</a></li>
+          </ol>
+        </nav>
+        
+        
+        <div class="pb-3">          
+          <h1>Asistencia</h1>
+        </div>
+
+        <!-- Filtros -->
+        <div class="card mb-4">
+          <div class="card-body">
+            <form method="get" id="form-filtros" class="row align-items-end">
+              <!-- Fecha -->
+              <div class="col-md-2">
+                <label for="fecha">📆 Fecha</label>
+                <input type="date" class="form-control" id="fecha" name="fecha" value="{{ fecha_selected }}">
+              </div>
+
+            <!-- Grado -->
+            <div class="col-md-2">
+              <label for="grado">🏫 Grado</label>
+              <select name="grado" class="form-control">
+                  <option value="">-- Todos los grados --</option>
+                  {% for g in grados %}
+                    <option value="{{ g.id }}" {% if grado_selected == g.id|stringformat:"s" %}selected{% endif %}>{{ g.Grado }}</option>
+                  {% endfor %}
+                </select>
+            </div>
+
+          <!-- Sección -->
+          <div class="col-md-2">
+            <label for="seccion">📚 Sección</label>
+            <select class="form-control" id="seccion" name="seccion">
+               <option value="">-- Todas las secciones --</option>
+                  {% for s in secciones %}
+                    <option value="{{ s.Seccion}}" {% if seccion_selected == s.Seccion %}selected{% endif %}>{{ s.Seccion }}</option>
+                  {% endfor %}
+              
+            </select>
+          </div>
+
+        
+      <!-- Botón buscar -->
+      <div class="col-md-2 text-right">
+        <button type="submit" class="btn btn-primary btn-block">🔍 Filtrar</button>
+      </div>
+      <div class="col-md-2">
+        <a href="{% url 'listado_asistencias' %}" class="btn btn-secondary btn-block">🧹 Limpiar</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+        <div class="row">
+          <div class="col">
+            <div class="card mb-grid">
+              <div class="table-responsive-md">
+                <table class="table table-actions table-striped table-hover mb-0" id=datatable-alumnos data-table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Item</th>
+                      <th scope="col">Foto</th>
+                      <th scope="col">Estudiante</th>
+                      <th scope="col">Fecha</th>
+                      <th scope="col">Grado</th>
+                      <th scope="col">Seccion</th>
+                     
+                      
+                    </tr>
+                  </thead>
+                  <tbody>
+                    
+                  {% for item in asistencia %}  
+                    <tr id="item-{{item.id}}">
+                      <td> {{ item.id}} </td>
+                        <td>
+                        <img 
+                          src="{% if item.estudiante.foto %}{{ item.estudiante.foto.url }}{% else %}https://www.gravatar.com/avatar/?d=mp{% endif %}" 
+                          alt="Foto" 
+                          width="50" 
+                          height="50" 
+                          style="object-fit: cover; border-radius: 5px; cursor: pointer;"
+                          onclick="mostrarModal(this.src)">
+                      </td>
+                      <td>{{item.estudiante.nombrecompleto}}</td>
+                      <td>{{ item.fecha_hora|localtime|date:"d/m/Y H:i:s" }}</td>
+                      <td>{{item.estudiante.grado}}</td>
+                      <td>{{item.estudiante.aula}}</td>
+                    
+                      
+
+                      
+                    </tr>
+                  {% endfor %}   
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  </div>
+
+  {% block javascripts %}
+
+
+<script>
+  $(document).ready(function() {
+   
+    var table = $('[data-table]').DataTable({
+    language: {
+                "decimal": "",
+                "emptyTable": "No hay información",
+                "info": "Mostrando _START_ a _END_ de _TOTAL_ Entradas",
+                "infoEmpty": "Mostrando 0 to 0 of 0 Entradas",
+                "infoFiltered": "(Filtrado de _MAX_ total entradas)",
+                "infoPostFix": "",
+                "thousands": ",",
+                "lengthMenu": "Mostrar _MENU_ Entradas",
+                "loadingRecords": "Cargando...",
+                "processing": "Procesando...",
+                "search": "Buscar:",
+                "zeroRecords": "Sin resultados encontrados",
+                "paginate": {
+                    "first": "Primero",
+                    "last": "Ultimo",
+                    "next": "Siguiente",
+                    "previous": "Anterior"
+                }
+              },
+              bLengthChange: true,
+              "iDisplayLength": 10,
+              bInfo: true,
+              responsive: true,
+              "bAutoWidth": false,
+              "columns": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                
+                { "orderable": false },
+              ],
+              layout: {
+                topStart: {
+                    buttons: [
+                       {
+                            extend: 'copy',
+                            text: '<i class="fas fa-copy"></i> Copiar', 
+                            
+                            
+                        },
+                        {
+                            extend: 'excelHtml5',
+                            text: '<i class="fas fa-file-excel"></i> Excel',
+                            
+                        },
+                        {
+                          extend: 'pdfHtml5',
+                          text: '<i class="fas fa-file-pdf"></i> PDF',
+                          
+                        },
+                        {
+                          extend: 'colvis',
+                          text: '<i class="fas fa-columns"></i> Ver',
+                          
+                        },
+                    ],
+                    
+                }
+            }
+          });
+    });
+
+
+</script> 
+
+
+{% endblock javascripts %}
+
+{% endblock  %}

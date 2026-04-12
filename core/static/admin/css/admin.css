@@ -1,0 +1,10 @@
+/* Remplaza el logo por el tuyo */
+#header-logo {
+    background-image: url('/static/img/logo.jpeg');  /* Ruta de tu logo */
+    background-repeat: no-repeat;
+    background-size: contain;
+    width: 200px;
+    height: 60px;
+    text-indent: -9999px;  /* Oculta el texto */
+    display: block;
+}
